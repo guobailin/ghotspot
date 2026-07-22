@@ -1,4 +1,4 @@
-# github-hotspot
+# ghotspot
 
 GitHub 热点追踪网站，持续运行，数据来自四个维度：
 

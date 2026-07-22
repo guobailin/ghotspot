@@ -1,5 +1,5 @@
 {
-  "name": "github-hotspot",
+  "name": "ghotspot",
   "version": "0.1.0",
   "private": true,
   "description": "GitHub 热点追踪：star 增速 / 30 天新 repo / AI Agent topic / HN 首发",
