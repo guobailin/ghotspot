@@ -53,17 +53,27 @@ function badges(row) {
   return out.length ? `<span class="badges">${out.join('')}</span>` : '';
 }
 
+function sublineHtml(row) {
+  const parts = [`${fmt(row.stars)} stars`];
+  if (row.language) parts.push(esc(row.language));
+  if (row.delta24h != null) parts.push(`+${fmt(row.delta24h)}${row.approx24h ? '≈' : ''} / 24h`);
+  if (row.delta7d != null) parts.push(`+${fmt(row.delta7d)} / 7d`);
+  if (row.hn) parts.push(`HN ${fmt(row.hn.points)} pts`);
+  return parts.join(' · ');
+}
+
 function rowHtml(row, i) {
   return `<tr class="repo-row" data-name="${esc(row.fullName)}">
-    <td class="rank">${i + 1}</td>
+    <td class="rank">${i + 1}.</td>
     <td class="repo-name"><a href="${esc(row.url)}" target="_blank" rel="noopener">${esc(row.fullName)}</a>${badges(row)}</td>
     <td class="desc"><span class="cell" title="${esc(row.description)}">${esc(row.description)}</span></td>
-    <td class="lang">${esc(row.language ?? '')}</td>
-    <td class="num">${fmt(row.stars)}</td>
     <td class="num">${fmtDelta(row.delta24h, row.approx24h)}</td>
     <td class="num">${row.delta7d == null ? '<span class="delta-null">—</span>' : fmtDelta(row.delta7d, false)}</td>
-    <td class="num">${row.hn ? `<span class="hn-pts">${fmt(row.hn.points)}</span>` : ''}</td>
     <td>${sparkSvg(row.spark)}</td>
+  </tr>
+  <tr class="subline" data-name="${esc(row.fullName)}">
+    <td></td>
+    <td colspan="5">${sublineHtml(row)}</td>
   </tr>`;
 }
 
@@ -78,6 +88,13 @@ async function loadBoard() {
     return;
   }
   tbody.innerHTML = rows.map(rowHtml).join('');
+  // HN 式：主行 + subline 行成对出现，点击 subline 也展开详情
+  tbody.querySelectorAll('tr.subline').forEach((tr) => {
+    tr.addEventListener('click', () => {
+      const main = tbody.querySelector(`tr.repo-row[data-name="${CSS.escape(tr.dataset.name)}"]`);
+      if (main) toggleDetail(main);
+    });
+  });
 }
 
 async function loadMeta() {
@@ -112,19 +129,19 @@ async function toggleDetail(tr) {
   detailTr.className = 'detail-row';
   const labels = data.snapshots.map((s) => fmtTime(s.t));
   const stars = data.snapshots.map((s) => s.stars);
-  detailTr.innerHTML = `<td colspan="9" class="detail-cell">
+  detailTr.innerHTML = `<td colspan="6" class="detail-cell">
     <div class="detail-chart"><canvas></canvas></div>
     ${data.snapshots.length < 2 ? '<p class="delta-null">快照还太少，跑满一天后这里会画出增速曲线</p>' : ''}
   </td>`;
   tr.after(detailTr);
 
   if (data.snapshots.length >= 2) {
-    const accent = cssVar('--accent') || '#7c6cf6';
-    const faint = cssVar('--faint') || '#5c5c66';
-    const border = cssVar('--border') || '#232326';
+    const accent = cssVar('--accent') || '#ff6600';
+    const faint = cssVar('--faint') || '#828282';
+    const border = cssVar('--border') || '#d6d6c8';
     state.chart = new Chart(detailTr.querySelector('canvas'), {
       type: 'line',
-      data: { labels, datasets: [{ data: stars, borderColor: accent, pointRadius: 2, pointBackgroundColor: accent, tension: 0.3, fill: true, backgroundColor: 'rgba(124,108,246,0.08)' }] },
+      data: { labels, datasets: [{ data: stars, borderColor: accent, pointRadius: 2, pointBackgroundColor: accent, tension: 0.3, fill: true, backgroundColor: 'rgba(255,102,0,0.08)' }] },
       options: {
         responsive: true,
         maintainAspectRatio: false,
@@ -138,10 +155,11 @@ async function toggleDetail(tr) {
   }
 }
 
-/* 主题切换：默认 dark，localStorage 记忆 */
+/* 主题切换：默认 light（HN 米色），localStorage 记忆 */
 function initTheme() {
   const saved = localStorage.getItem('gh-hotspot-theme');
   if (saved) document.documentElement.dataset.theme = saved;
+  else document.documentElement.dataset.theme = 'light';
   syncToggleIcon();
 }
 
