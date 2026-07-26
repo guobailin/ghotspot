@@ -45,7 +45,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.container { max-width: 860px; margin: 0 auto; padding: 0 8px 32px; }
+.container { max-width: 960px; margin: 0 auto; padding: 0 8px 32px; }
 
 /* ── 顶栏 ── */
 .topbar {
@@ -182,12 +182,13 @@ body {
   white-space: nowrap;
 }
 
-/* 第二行：中文描述 */
+/* 第二行：中文描述 — 允许换行，舒适阅读 */
 .repo-desc {
   margin: 3px 0 0 28px;
-  font-size: 12.5px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.6;
   color: var(--text);
+  word-break: break-word;
 }
 
 /* 第三行：meta 信息 */
