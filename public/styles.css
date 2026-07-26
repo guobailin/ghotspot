@@ -238,6 +238,21 @@ body {
 
 footer { padding: 14px 2px 0; color: var(--muted); font-size: 11px; }
 
+/* ── 资讯 tab ── */
+.news-item { cursor: default; }
+.news-item:hover { background: var(--panel-2); }
+.news-title { font-size: 13px; }
+.news-repo {
+  margin: 4px 0 0 28px;
+  padding: 4px 8px;
+  background: var(--panel-2);
+  border-left: 2px solid var(--accent);
+  font-size: 12px;
+}
+.news-repo a { color: var(--accent); text-decoration: none; }
+.news-repo a:hover { text-decoration: underline; }
+.news-repo-desc { margin-left: 8px; color: var(--muted); }
+
 @media (max-width: 640px) {
   .repo-desc, .repo-meta, .a-block { margin-left: 0; }
   .deltas { margin-left: auto; }

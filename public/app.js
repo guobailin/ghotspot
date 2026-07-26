@@ -5,6 +5,7 @@ const API = {
   new: () => '/api/new',
   'ai-agent': () => '/api/ai-agent',
   hn: () => '/api/hn',
+  news: () => '/api/news',
 };
 
 function fmt(n) {
@@ -57,6 +58,33 @@ function analysisBlock(row) {
   return `<div class="a-block">${items.join('')}</div>`;
 }
 
+function newsHtml(item, i) {
+  const meta = [item.source];
+  if (item.time_text) meta.push(item.time_text);
+  if (item.heat) meta.push(item.heat);
+  const links = [];
+  if (item.hn_url) links.push(`<a href="${esc(item.hn_url)}" target="_blank" rel="noopener">Discussion</a>`);
+  links.push(`<a href="${esc(item.url)}" target="_blank" rel="noopener">Link</a>`);
+  let repoSection = '';
+  if (item.repo_full_name) {
+    const repoMeta = [];
+    if (item.repo_summary_zh) repoMeta.push(esc(item.repo_summary_zh));
+    repoSection = `<div class="news-repo">
+      <a href="https://github.com/${esc(item.repo_full_name)}" target="_blank" rel="noopener">${esc(item.repo_full_name)}</a>
+      ${repoMeta.length ? `<span class="news-repo-desc">${repoMeta.join('')}</span>` : ''}
+    </div>`;
+  }
+  return `<div class="repo news-item">
+    <div class="repo-head">
+      <span class="rank">${i + 1}.</span>
+      <span class="news-title">${esc(item.title)}</span>
+    </div>
+    ${item.summary ? `<div class="repo-desc">${esc(item.summary)}</div>` : ''}
+    <div class="repo-meta">${meta.join(' · ')} · ${links.join(' · ')}</div>
+    ${repoSection}
+  </div>`;
+}
+
 function rowHtml(row, i) {
   const desc = row.summaryZh ?? row.description ?? '';
   return `<div class="repo" data-name="${esc(row.fullName)}">
@@ -82,6 +110,10 @@ async function loadBoard() {
     document.getElementById('empty').hidden = false;
     return;
   }
+  if (state.tab === 'news') {
+    container.innerHTML = rows.map(newsHtml).join('');
+    return; // 新闻条目不需要点击展开
+  }
   container.innerHTML = rows.map(rowHtml).join('');
   // 点击 repo 块展开详情
   container.querySelectorAll('.repo').forEach((el) => {
@@ -100,6 +132,7 @@ async function loadMeta() {
   document.getElementById('stat-snapshot').textContent = fmtTime(m.lastSnapshotAt);
   document.getElementById('stat-hn').textContent = fmtTime(m.lastHnAt);
   document.getElementById('stat-analyze').textContent = fmtTime(m.lastAnalyzeAt);
+  document.getElementById('stat-news').textContent = fmtTime(m.lastNewsAt);
 }
 
 async function toggleDetail(el) {

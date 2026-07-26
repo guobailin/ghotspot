@@ -43,6 +43,13 @@ export const config = {
   },
   analyzeIntervalMs: Number(env.ANALYZE_INTERVAL_MS ?? 2 * 3600e3),
   analyzeMaxPerRun: Number(env.ANALYZE_MAX_PER_RUN ?? 20),
+  news: {
+    aggregatorPath: env.NEWS_AGGREGATOR_PATH ?? '',
+    feedFile: env.NEWS_FEED_FILE ?? '',
+    sources: env.NEWS_SOURCES ?? 'hackernews,github,wallstreetcn',
+    intervalMs: Number(env.NEWS_INTERVAL_MS ?? 3600e3),
+    limitPerSource: Number(env.NEWS_LIMIT_PER_SOURCE ?? 15),
+  },
 };
 
 if (!config.githubToken) {

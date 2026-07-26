@@ -1,6 +1,7 @@
 import { runAnalyze } from './collector/analyze.mjs';
 import { runDiscover } from './collector/discover.mjs';
 import { runHn } from './collector/hn.mjs';
+import { runNews } from './collector/news.mjs';
 import { runSnapshot } from './collector/snapshot.mjs';
 
 /**
@@ -16,6 +17,7 @@ export function createJobs(db, gh, config) {
       delayMs: config.snapshotDelayMs,
     }), config.intervals.snapshotMs],
     ['analyze', () => runAnalyze(db, gh, config), config.analyzeIntervalMs],
+    ['news', () => runNews(db, gh, config), config.news.intervalMs],
   ];
 }
 

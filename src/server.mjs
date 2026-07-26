@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { config } from './config.mjs';
-import { getMeta, openDb } from './db.mjs';
+import { getMeta, newsItems, openDb } from './db.mjs';
 import { createGitHubClient } from './github.mjs';
 import { startScheduler } from './scheduler.mjs';
 import {
@@ -65,12 +65,18 @@ export function createServer(db, { publicDir = config.publicDir } = {}) {
       if (p === '/api/hn') {
         return sendJson(res, { rows: hnBoard(db) });
       }
+      if (p === '/api/news') {
+        const source = url.searchParams.get('source');
+        const limit = Number(url.searchParams.get('limit') ?? 50);
+        return sendJson(res, { rows: newsItems(db, { source, limit }) });
+      }
       if (p === '/api/meta') {
         return sendJson(res, {
           lastDiscoverAt: getMeta(db, 'last_discover_at'),
           lastSnapshotAt: getMeta(db, 'last_snapshot_at'),
           lastHnAt: getMeta(db, 'last_hn_at'),
           lastAnalyzeAt: getMeta(db, 'last_analyze_at'),
+          lastNewsAt: getMeta(db, 'last_news_at'),
           repoCount: db.prepare('SELECT COUNT(*) AS c FROM repos').get().c,
         });
       }
