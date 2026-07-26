@@ -59,7 +59,7 @@ function analysisBlock(row) {
 }
 
 function newsHtml(item, i) {
-  const meta = [item.source];
+  const meta = [];
   if (item.time_text) meta.push(item.time_text);
   if (item.heat) meta.push(item.heat);
   const links = [];
@@ -80,9 +80,27 @@ function newsHtml(item, i) {
       <span class="news-title">${esc(item.title)}</span>
     </div>
     ${item.summary ? `<div class="repo-desc">${esc(item.summary)}</div>` : ''}
-    <div class="repo-meta">${meta.join(' · ')} · ${links.join(' · ')}</div>
+    <div class="repo-meta">${[...meta, ...links].join(' · ')}</div>
     ${repoSection}
   </div>`;
+}
+
+/** 按 source 分组渲染新闻 */
+function newsGroupedHtml(rows) {
+  const groups = new Map();
+  for (const r of rows) {
+    const s = r.source || 'unknown';
+    if (!groups.has(s)) groups.set(s, []);
+    groups.get(s).push(r);
+  }
+  const parts = [];
+  for (const [source, items] of groups) {
+    parts.push(`<div class="news-group">
+      <div class="news-group-header">${esc(source)} <span class="news-group-count">${items.length}</span></div>
+      ${items.map((item, i) => newsHtml(item, i)).join('')}
+    </div>`);
+  }
+  return parts.join('');
 }
 
 function rowHtml(row, i) {
@@ -111,8 +129,8 @@ async function loadBoard() {
     return;
   }
   if (state.tab === 'news') {
-    container.innerHTML = rows.map(newsHtml).join('');
-    return; // 新闻条目不需要点击展开
+    container.innerHTML = newsGroupedHtml(rows);
+    return;
   }
   container.innerHTML = rows.map(rowHtml).join('');
   // 点击 repo 块展开详情
