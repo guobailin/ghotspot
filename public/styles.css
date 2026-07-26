@@ -79,7 +79,10 @@ body {
   line-height: 1;
 }
 
-#theme-toggle {
+.topbar-actions { display: flex; gap: 6px; }
+
+#theme-toggle,
+#refresh-btn {
   border: 1px solid rgba(0, 0, 0, 0.35);
   background: transparent;
   color: var(--header-text);
@@ -88,7 +91,11 @@ body {
   line-height: 1;
   padding: 2px 7px;
 }
-#theme-toggle:hover { background: rgba(255, 255, 255, 0.18); }
+#theme-toggle:hover,
+#refresh-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
+#refresh-btn.spinning { animation: spin 0.6s ease; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
 /* 统计行 — 压成一行 subtext，去掉卡片 */
 .stats {
