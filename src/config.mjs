@@ -35,6 +35,14 @@ export const config = {
   },
   snapshotMaxPerRun: Number(env.SNAPSHOT_MAX_PER_RUN ?? 200),
   snapshotDelayMs: Number(env.SNAPSHOT_DELAY_MS ?? 120),
+  llm: {
+    provider: env.LLM_PROVIDER ?? 'kimi',
+    apiKey: env.LLM_API_KEY ?? '',
+    model: env.LLM_MODEL ?? '',
+    baseUrl: env.LLM_BASE_URL ?? '',
+  },
+  analyzeIntervalMs: Number(env.ANALYZE_INTERVAL_MS ?? 2 * 3600e3),
+  analyzeMaxPerRun: Number(env.ANALYZE_MAX_PER_RUN ?? 20),
 };
 
 if (!config.githubToken) {

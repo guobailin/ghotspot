@@ -259,6 +259,22 @@ tr.repo-row:hover td { background: var(--panel-2); }
 .detail-cell { background: var(--panel-2); padding: 12px 14px; }
 .detail-chart { max-width: 720px; height: 240px; }
 
+/* 猫猫分析区 */
+.analysis { margin-top: 10px; max-width: 720px; }
+.analysis-item {
+  padding: 4px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text);
+}
+.analysis-label {
+  display: inline-block;
+  min-width: 64px;
+  color: var(--muted);
+  font-size: 11px;
+  margin-right: 6px;
+}
+
 footer { padding: 14px 2px 0; color: var(--muted); font-size: 11px; }
 
 @media (max-width: 860px) {

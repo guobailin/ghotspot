@@ -48,6 +48,18 @@ export function migrate(db) {
       value TEXT
     );
   `);
+
+  // 增量列迁移：PRAGMA 检测，对已有数据库安全加列
+  const cols = db.prepare('PRAGMA table_info(repos)').all().map((c) => c.name);
+  const addCol = (name, def) => {
+    if (!cols.includes(name)) db.exec(`ALTER TABLE repos ADD COLUMN ${name} ${def}`);
+  };
+  addCol('summary_zh', 'TEXT');
+  addCol('scene', 'TEXT');
+  addCol('value_summary', 'TEXT');
+  addCol('audience', 'TEXT');
+  addCol('analyzed_at', 'TEXT');
+  addCol('analyze_attempts', 'INTEGER DEFAULT 0');
 }
 
 /**
@@ -122,4 +134,41 @@ export function setMeta(db, key, value) {
 
 export function getMeta(db, key) {
   return db.prepare('SELECT value FROM meta WHERE key = ?').get(key)?.value ?? null;
+}
+
+/** 写入 LLM 分析结果 */
+export function updateRepoAnalysis(db, repoId, { summaryZh, scene, valueSummary, audience }) {
+  db.prepare(`UPDATE repos SET
+      summary_zh = ?, scene = ?, value_summary = ?, audience = ?,
+      analyzed_at = ?, analyze_attempts = 0
+    WHERE id = ?`).run(
+    summaryZh ?? null,
+    scene ?? null,
+    valueSummary ?? null,
+    audience ?? null,
+    new Date().toISOString(),
+    repoId,
+  );
+}
+
+/** 分析失败计数 +1 */
+export function incrementAnalyzeAttempts(db, repoId) {
+  db.prepare('UPDATE repos SET analyze_attempts = analyze_attempts + 1 WHERE id = ?').run(repoId);
+}
+
+/** 查询待分析的 repo（按 stars 降序优先） */
+export function reposWithoutAnalysis(db, limit = 20) {
+  return db.prepare(`
+    SELECT r.*, COALESCE(ss.stars, 0) AS latest_stars
+    FROM repos r
+    LEFT JOIN (
+      SELECT repo_id, stars FROM star_snapshots
+      WHERE (repo_id, fetched_at) IN (
+        SELECT repo_id, MAX(fetched_at) FROM star_snapshots GROUP BY repo_id
+      )
+    ) ss ON ss.repo_id = r.id
+    WHERE r.analyzed_at IS NULL AND r.analyze_attempts < 3
+    ORDER BY latest_stars DESC
+    LIMIT ?
+  `).all(limit);
 }

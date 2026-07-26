@@ -70,6 +70,7 @@ export function createServer(db, { publicDir = config.publicDir } = {}) {
           lastDiscoverAt: getMeta(db, 'last_discover_at'),
           lastSnapshotAt: getMeta(db, 'last_snapshot_at'),
           lastHnAt: getMeta(db, 'last_hn_at'),
+          lastAnalyzeAt: getMeta(db, 'last_analyze_at'),
           repoCount: db.prepare('SELECT COUNT(*) AS c FROM repos').get().c,
         });
       }
