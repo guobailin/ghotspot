@@ -1,33 +1,117 @@
 # ghotspot
 
-GitHub 热点追踪网站，持续运行，数据来自四个维度：
+GitHub 热点追踪 + 资讯聚合网站，HN 风格 UI，中文 LLM 分析。
 
-- **Star 增速榜** — 每小时为追踪池里的 repo 存 star 快照，计算真实 24h / 7d 增量（GitHub API 不提供历史 star 数据，真实增速靠自己积累快照）
-- **最近 30 天创建的新 repo** — GitHub Search `created:>=<30天前>`
-- **AI Agent topic** — GitHub Search `topic:ai-agent` 及相邻 topic（ai-agents / llm-agent / mcp-server）
-- **Hacker News 首发** — Algolia HN API 扫描首页与最新 story，解析其中的 GitHub 链接并关联
+## 架构
+
+```
+                        ┌─────────────────────────────────────────┐
+                        │              外部数据源                   │
+                        └──────┬──────────┬──────────┬────────────┘
+                               │          │          │
+                    ┌──────────▼─┐  ┌─────▼─────┐  ┌─▼──────────┐
+                    │ GitHub API │  │ Algolia   │  │ news-      │
+                    │ (REST)     │  │ HN API    │  │ aggregator │
+                    │            │  │           │  │ (Python)   │
+                    └──────┬─────┘  └─────┬─────┘  └─┬──────────┘
+                           │              │           │
+                    ┌──────▼──────────────▼───────────▼──────────┐
+                    │            采集层 (scheduler)               │
+                    │                                            │
+                    │  discover ── 每6h: 搜索新repo/AI topic/热门  │
+                    │  snapshot ── 每1h: star 快照 (200个/轮)     │
+                    │  hn       ── 每30m: HN 首页 GitHub 链接     │
+                    │  news     ── 每1h: 新闻聚合 (双模式)         │
+                    │  analyze  ── 每2h: LLM 分析 + 标题翻译      │
+                    └──────┬───────────────────┬─────────────────┘
+                           │                   │
+                    ┌──────▼─────┐      ┌──────▼──────┐
+                    │  GitHub    │      │  LLM API    │
+                    │  README    │      │  (Kimi k3)  │
+                    │  (只抓不存) │      │             │
+                    └────────────┘      └─────────────┘
+                           │                   │
+                    ┌──────▼───────────────────▼──────────┐
+                    │         SQLite (WAL)                │
+                    │                                      │
+                    │  repos ─────────── 765 个 repo       │
+                    │    + summary_zh, scene,              │
+                    │      value_summary, audience         │
+                    │  star_snapshots ── 17.6k 条快照      │
+                    │  hn_stories ────── 849 条 HN 记录    │
+                    │  news_items ────── 新闻 (14天 TTL)   │
+                    │    + title_zh                        │
+                    │  meta ──────────── 调度状态           │
+                    └──────┬───────────────────────────────┘
+                           │
+                    ┌──────▼───────────────────────────────┐
+                    │         HTTP API (server.mjs)        │
+                    │                                      │
+                    │  /api/trending    /api/new           │
+                    │  /api/ai-agent    /api/hn            │
+                    │  /api/news        /api/meta          │
+                    │  /api/repo/:o/:n/history             │
+                    └──────┬───────────────────────────────┘
+                           │
+                    ┌──────▼───────────────────────────────┐
+                    │     前端 (public/) — HN 风格          │
+                    │                                      │
+                    │  Star增速 │ 新repo │ AI Agent │ HN首发│
+                    │  HN资讯 │ GitHub资讯 │ 财经资讯        │
+                    │                                      │
+                    │  中文描述 · 场景 · 价值 · 受众         │
+                    │  暗色主题 · 手动刷新                   │
+                    └──────────────────────────────────────┘
+```
+
+### 数据流
+
+```
+GitHub API ──→ repos 表 ──→ README 采集(不存) ──→ LLM 分析 ──→ 中文摘要存回
+                                                    │
+news-aggregator ──→ news_items 表 ──→ LLM 翻译 ──→ 中文标题
+                         │
+                    GitHub URL 提取 ──→ 关联 repos 表 (黑名单过滤)
+```
+
+## 数据源
+
+- **Star 增速榜** — 每小时 star 快照，计算真实 24h / 7d 增量
+- **30 天新 repo** — GitHub Search `created:>=<30天前>`
+- **AI Agent topic** — GitHub Search `topic:ai-agent` 及相邻 topic
+- **Hacker News 首发** — Algolia HN API 扫描 GitHub 链接
+- **资讯聚合** — news-aggregator (Hacker News / GitHub Trending / Wall Street CN)
 
 ## 快速开始
 
 ```bash
-cp .env.example .env      # 填入 GITHUB_TOKEN（可选，但无 token 限流很低）
+cp .env.example .env      # 填入 GITHUB_TOKEN + LLM_API_KEY
 npm install
 npm start                 # 打开 http://localhost:3456
 ```
 
-`npm start` 会同时启动 Web 服务和采集调度（HN 30min / 快照 1h / 发现 6h，启动时立即各跑一轮）。
+`npm start` 同时启动 Web 服务和全部采集调度（启动时立即各跑一轮）。
 
-也可以用系统 cron 代替常驻进程：
+## LLM 配置（可选）
+
+不配 `LLM_API_KEY` 时分析和翻译自动跳过，不影响基础功能。
 
 ```bash
-npm run collect           # 手动跑一轮采集后退出
+LLM_PROVIDER=kimi          # kimi / openai / ollama
+LLM_API_KEY=sk-...         # API key
+LLM_MODEL=kimi-k3          # 模型名
+LLM_BASE_URL=              # 自定义端点（可选）
 ```
 
-## 数据说明
+## 资讯配置（可选）
 
-- 新入库的 repo 还没有历史快照时，增速列显示 `stars/年龄天数` 的近似值并标注「≈」；追踪满 24h 后显示真实增量
-- 追踪池默认上限 200 个 repo（`SNAPSHOT_MAX_PER_RUN`），REST 5000 req/h 配额内很安全
-- 数据库在 `data/hotspot.db`（SQLite，WAL 模式），删掉即重置
+```bash
+NEWS_AGGREGATOR_PATH=      # news-aggregator fetch_news.py 路径
+NEWS_SOURCES=hackernews,github,wallstreetcn
+NEWS_INTERVAL_MS=3600000
+```
+
+双模式：`data/news-feed.json` 存在且 < 2h 时直接读文件，否则异步执行 Python 脚本。
 
 ## API
 
@@ -36,12 +120,13 @@ npm run collect           # 手动跑一轮采集后退出
 | `GET /api/trending?window=24h\|7d` | 增速榜 |
 | `GET /api/new` | 30 天新 repo 榜 |
 | `GET /api/ai-agent` | AI Agent topic 榜 |
-| `GET /api/hn` | HN 首发榜（带积分与首发时间） |
+| `GET /api/hn` | HN 首发榜 |
+| `GET /api/news?source=&limit=` | 资讯（可按来源过滤） |
 | `GET /api/repo/:owner/:name/history` | star 快照序列 |
 | `GET /api/meta` | 各数据源上次抓取时间 |
 
 ## 测试
 
 ```bash
-npm test
+npm test    # 48 tests
 ```
