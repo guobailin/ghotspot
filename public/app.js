@@ -168,6 +168,15 @@ function syncToggleIcon() {
     document.documentElement.dataset.theme === 'light' ? '☀' : '☾';
 }
 
+/* 刷新按钮：重新拉取当前 tab 数据 + meta，并转一下图标给反馈 */
+document.getElementById('refresh-btn').addEventListener('click', async () => {
+  const btn = document.getElementById('refresh-btn');
+  btn.classList.remove('spinning');
+  void btn.offsetWidth; // 重置动画
+  btn.classList.add('spinning');
+  await Promise.all([loadBoard(), loadMeta()]);
+});
+
 document.getElementById('theme-toggle').addEventListener('click', () => {
   const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
   document.documentElement.dataset.theme = next;
