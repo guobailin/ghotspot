@@ -245,6 +245,13 @@ tr.repo-row:hover td { background: var(--panel-2); }
   font-size: 11px;
 }
 
+/* subline 里的分析字段 */
+.analysis-inline {
+  color: var(--text);
+  font-size: 11.5px;
+  opacity: 0.85;
+}
+
 .delta-pos { color: var(--green); }
 .delta-null { color: var(--faint); }
 

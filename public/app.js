@@ -59,7 +59,14 @@ function sublineHtml(row) {
   if (row.delta24h != null) parts.push(`+${fmt(row.delta24h)}${row.approx24h ? '≈' : ''} / 24h`);
   if (row.delta7d != null) parts.push(`+${fmt(row.delta7d)} / 7d`);
   if (row.hn) parts.push(`HN ${fmt(row.hn.points)} pts`);
-  return parts.join(' · ');
+  const meta = parts.join(' · ');
+  // 有分析字段时在 subline 追加展示
+  const extras = [];
+  if (row.scene) extras.push(`🎯 ${esc(row.scene)}`);
+  if (row.valueSummary) extras.push(`💎 ${esc(row.valueSummary)}`);
+  if (row.audience) extras.push(`👤 ${esc(row.audience)}`);
+  if (!extras.length) return meta;
+  return `${meta}<br><span class="analysis-inline">${extras.join(' · ')}</span>`;
 }
 
 function analysisHtml(row) {
