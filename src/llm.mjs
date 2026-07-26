@@ -88,8 +88,8 @@ README 摘要: {readmeExcerpt}
 
 请严格返回 JSON（不要多余文字）：
 {
-  "summary": "一句话中文描述，尽量精练（50字以内）",
-  "scene": "典型使用场景（50字以内）",
+  "description": "一句话中文描述（50字以内）",
+  "scene": "典型使用场景（30字以内）",
   "value": "核心价值/解决了什么问题（50字以内）",
   "audience": "目标用户（20字以内）"
 }`;
@@ -112,7 +112,7 @@ export async function analyzeRepo(llm, repo, { readme = '' } = {}) {
   const parsed = JSON.parse(cleaned);
 
   return {
-    summaryZh: parsed.summary ?? null,
+    summaryZh: parsed.description ?? null,
     scene: parsed.scene ?? null,
     valueSummary: parsed.value ?? null,
     audience: parsed.audience ?? null,

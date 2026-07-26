@@ -27,7 +27,7 @@ test('createLLMClient: 自定义模型', () => {
 test('analyzeRepo: 正常解析 LLM 返回的 JSON', async () => {
   const mockLlm = {
     chat: async () => JSON.stringify({
-      summary: '高性能向量数据库',
+      description: '高性能向量数据库',
       scene: 'AI 应用语义搜索',
       value: '解决大规模向量检索性能瓶颈',
       audience: '后端开发者',
@@ -49,7 +49,7 @@ test('analyzeRepo: 正常解析 LLM 返回的 JSON', async () => {
 
 test('analyzeRepo: 清洗 markdown 代码块包裹', async () => {
   const mockLlm = {
-    chat: async () => '```json\n{"summary":"测试","scene":"场景","value":"价值","audience":"用户"}\n```',
+    chat: async () => '```json\n{"description":"测试","scene":"场景","value":"价值","audience":"用户"}\n```',
   };
   const repo = { full_name: 'a/b', description: 'test', language: 'Go', topics: '[]', latest_stars: 100 };
   const result = await analyzeRepo(mockLlm, repo);
@@ -58,7 +58,7 @@ test('analyzeRepo: 清洗 markdown 代码块包裹', async () => {
 
 test('analyzeRepo: LLM 返回缺字段时给 null', async () => {
   const mockLlm = {
-    chat: async () => '{"summary":"只有摘要"}',
+    chat: async () => '{"description":"只有摘要"}',
   };
   const repo = { full_name: 'a/b', description: '', language: null, topics: '[]', latest_stars: 0 };
   const result = await analyzeRepo(mockLlm, repo);
@@ -78,7 +78,7 @@ test('analyzeRepo: LLM 返回非法 JSON 抛异常', async () => {
 
 test('analyzeRepo: 无 README 也能分析', async () => {
   const mockLlm = {
-    chat: async () => '{"summary":"摘要","scene":"场景","value":"价值","audience":"用户"}',
+    chat: async () => '{"description":"摘要","scene":"场景","value":"价值","audience":"用户"}',
   };
   const repo = { full_name: 'a/b', description: 'A tool', language: 'Python', topics: '["cli"]', latest_stars: 50 };
   const result = await analyzeRepo(mockLlm, repo, { readme: '' });
