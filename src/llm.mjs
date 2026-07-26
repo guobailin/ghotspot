@@ -28,7 +28,7 @@ export function createLLMClient({ provider = 'kimi', apiKey = '', model = '', ba
     return null; // 无 key 时返回 null，调用方 graceful skip
   }
 
-  async function chat(prompt) {
+  async function chat(prompt, { jsonMode = true } = {}) {
     const headers = { 'content-type': 'application/json' };
     if (apiKey) headers.authorization = `Bearer ${apiKey}`;
 
@@ -36,8 +36,8 @@ export function createLLMClient({ provider = 'kimi', apiKey = '', model = '', ba
       model: resolvedModel,
       messages: [{ role: 'user', content: prompt }],
       temperature: 1,
-      response_format: { type: 'json_object' },
     };
+    if (jsonMode) body.response_format = { type: 'json_object' };
 
     const res = await fetchImpl(`${resolvedBaseUrl}/chat/completions`, {
       method: 'POST',
@@ -117,4 +117,23 @@ export async function analyzeRepo(llm, repo, { readme = '' } = {}) {
     valueSummary: parsed.value ?? null,
     audience: parsed.audience ?? null,
   };
+}
+
+/** 批量翻译新闻标题为中文 */
+export async function translateTitles(llm, titles) {
+  if (!titles.length) return [];
+  const numbered = titles.map((t, i) => `${i + 1}. ${t}`).join('\n');
+  const prompt = `将以下英文新闻标题翻译成中文，保持简洁准确。每行一个翻译，编号对应。不要多余解释。\n\n${numbered}`;
+  const raw = await llm.chat(prompt, { jsonMode: false });
+  const lines = raw.trim().split('\n');
+  const results = [];
+  for (const line of lines) {
+    const m = line.match(/^\d+[.、)]\s*(.+)/);
+    if (m) results.push(m[1].trim());
+  }
+  // 如果解析行数不对，尝试按行直接返回
+  if (results.length !== titles.length) {
+    return lines.filter(l => l.trim()).map(l => l.replace(/^\d+[.、)]\s*/, '').trim());
+  }
+  return results;
 }

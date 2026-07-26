@@ -1,5 +1,5 @@
-import { incrementAnalyzeAttempts, reposWithoutAnalysis, setMeta, updateRepoAnalysis } from '../db.mjs';
-import { analyzeRepo, createLLMClient } from '../llm.mjs';
+import { incrementAnalyzeAttempts, newsWithoutTranslation, reposWithoutAnalysis, setMeta, updateNewsTitleZh, updateRepoAnalysis } from '../db.mjs';
+import { analyzeRepo, createLLMClient, translateTitles } from '../llm.mjs';
 
 const CHUNK_SIZE = 3;
 
@@ -40,7 +40,22 @@ export async function runAnalyze(db, gh, config) {
   }
 
   setMeta(db, 'last_analyze_at', new Date().toISOString());
-  return { analyzed, failed, total: repos.length };
+
+  // 顺带翻译未翻译的新闻标题
+  let translated = 0;
+  try {
+    const untranslated = newsWithoutTranslation(db, 30);
+    if (untranslated.length) {
+      const titles = untranslated.map((r) => r.title);
+      const zhTitles = await translateTitles(llm, titles);
+      for (let i = 0; i < untranslated.length && i < zhTitles.length; i++) {
+        updateNewsTitleZh(db, untranslated[i].id, zhTitles[i]);
+        translated++;
+      }
+    }
+  } catch { /* 翻译失败不阻塞主流程 */ }
+
+  return { analyzed, failed, total: repos.length, translated };
 }
 
 async function analyzeOne(db, gh, llm, repo, githubToken) {

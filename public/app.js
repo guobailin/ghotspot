@@ -81,7 +81,7 @@ function newsHtml(item, i) {
   return `<div class="repo news-item">
     <div class="repo-head">
       <span class="rank">${i + 1}.</span>
-      <span class="news-title">${esc(item.title)}</span>
+      <span class="news-title">${esc(item.title_zh ?? item.title)}</span>
     </div>
     ${item.summary ? `<div class="repo-desc">${esc(item.summary)}</div>` : ''}
     <div class="repo-meta">${[...meta, ...links].join(' · ')}</div>

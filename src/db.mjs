@@ -79,6 +79,10 @@ export function migrate(db) {
     CREATE INDEX IF NOT EXISTS idx_news_source ON news_items(source, fetched_at);
     CREATE INDEX IF NOT EXISTS idx_news_repo ON news_items(repo_id);
   `);
+
+  // news_items 增量列
+  const newsCols = db.prepare('PRAGMA table_info(news_items)').all().map((c) => c.name);
+  if (!newsCols.includes('title_zh')) db.exec('ALTER TABLE news_items ADD COLUMN title_zh TEXT');
 }
 
 /**
@@ -229,4 +233,20 @@ export function cleanOldNews(db, maxAgeDays = 14) {
   const cutoff = new Date(Date.now() - maxAgeDays * 86400e3).toISOString();
   const r = db.prepare('DELETE FROM news_items WHERE fetched_at < ?').run(cutoff);
   return r.changes;
+}
+
+/** 查询未翻译的新闻标题（只查英文标题） */
+export function newsWithoutTranslation(db, limit = 20) {
+  return db.prepare(`
+    SELECT id, title FROM news_items
+    WHERE title_zh IS NULL
+      AND title GLOB '*[a-zA-Z]*'
+      AND title NOT GLOB '*[一-鿿]*'
+    ORDER BY fetched_at DESC LIMIT ?
+  `).all(limit);
+}
+
+/** 写入新闻中文标题 */
+export function updateNewsTitleZh(db, id, titleZh) {
+  db.prepare('UPDATE news_items SET title_zh = ? WHERE id = ?').run(titleZh, id);
 }
