@@ -6,8 +6,8 @@
 
 const PROVIDERS = {
   kimi: {
-    defaultModel: 'kimi-k2.5',
-    defaultBaseUrl: 'https://api.moonshot.cn/v1',
+    defaultModel: 'kimi-k3',
+    defaultBaseUrl: 'https://api.kimi.com/coding/v1',
   },
   openai: {
     defaultModel: 'gpt-4o-mini',
@@ -35,7 +35,7 @@ export function createLLMClient({ provider = 'kimi', apiKey = '', model = '', ba
     const body = {
       model: resolvedModel,
       messages: [{ role: 'user', content: prompt }],
-      temperature: 0.3,
+      temperature: 1,
       response_format: { type: 'json_object' },
     };
 

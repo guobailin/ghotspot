@@ -15,7 +15,7 @@ test('createLLMClient: ollama 无 apiKey 也能创建', () => {
 
 test('createLLMClient: 默认模型和 baseUrl', () => {
   const client = createLLMClient({ provider: 'kimi', apiKey: 'test-key' });
-  assert.equal(client.model, 'kimi-k2.5');
+  assert.equal(client.model, 'kimi-k3');
   assert.equal(client.provider, 'kimi');
 });
 
