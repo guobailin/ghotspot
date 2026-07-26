@@ -60,6 +60,25 @@ export function migrate(db) {
   addCol('audience', 'TEXT');
   addCol('analyzed_at', 'TEXT');
   addCol('analyze_attempts', 'INTEGER DEFAULT 0');
+
+  // news_items 表
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS news_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      source TEXT NOT NULL,
+      title TEXT NOT NULL,
+      url TEXT NOT NULL,
+      time_text TEXT,
+      heat TEXT,
+      summary TEXT,
+      hn_url TEXT,
+      repo_id INTEGER REFERENCES repos(id),
+      fetched_at TEXT NOT NULL,
+      UNIQUE(source, url)
+    );
+    CREATE INDEX IF NOT EXISTS idx_news_source ON news_items(source, fetched_at);
+    CREATE INDEX IF NOT EXISTS idx_news_repo ON news_items(repo_id);
+  `);
 }
 
 /**
@@ -171,4 +190,43 @@ export function reposWithoutAnalysis(db, limit = 20) {
     ORDER BY latest_stars DESC
     LIMIT ?
   `).all(limit);
+}
+
+/** 插入新闻条目（去重） */
+export function insertNewsItem(db, item) {
+  const r = db.prepare(`INSERT INTO news_items
+    (source, title, url, time_text, heat, summary, hn_url, repo_id, fetched_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT (source, url) DO NOTHING`).run(
+    item.source, item.title, item.url,
+    item.timeText ?? null, item.heat ?? null, item.summary ?? null,
+    item.hnUrl ?? null, item.repoId ?? null,
+    item.fetchedAt ?? new Date().toISOString(),
+  );
+  return r.changes > 0;
+}
+
+/** 查询新闻（按时间降序，可按 source 过滤） */
+export function newsItems(db, { source, limit = 50 } = {}) {
+  let sql = `
+    SELECT n.*, r.full_name AS repo_full_name, r.summary_zh AS repo_summary_zh,
+           r.scene AS repo_scene, r.value_summary AS repo_value_summary, r.audience AS repo_audience
+    FROM news_items n
+    LEFT JOIN repos r ON r.id = n.repo_id
+  `;
+  const params = [];
+  if (source) {
+    sql += ' WHERE n.source = ?';
+    params.push(source);
+  }
+  sql += ' ORDER BY n.fetched_at DESC LIMIT ?';
+  params.push(limit);
+  return db.prepare(sql).all(...params);
+}
+
+/** 清理过期新闻 */
+export function cleanOldNews(db, maxAgeDays = 14) {
+  const cutoff = new Date(Date.now() - maxAgeDays * 86400e3).toISOString();
+  const r = db.prepare('DELETE FROM news_items WHERE fetched_at < ?').run(cutoff);
+  return r.changes;
 }
