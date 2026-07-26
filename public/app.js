@@ -1,4 +1,4 @@
-const state = { tab: 'trending', window: '24h', chart: null };
+const state = { tab: 'trending', window: '24h' };
 
 const API = {
   trending: () => `/api/trending?window=${state.window}`,
@@ -29,20 +29,6 @@ function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   }[c]));
-}
-
-function sparkSvg(points) {
-  if (!points || points.length < 2) return '';
-  const w = 96;
-  const h = 28;
-  const min = Math.min(...points);
-  const max = Math.max(...points);
-  const span = max - min || 1;
-  const step = w / (points.length - 1);
-  const d = points.map((p, i) =>
-    `${i === 0 ? 'M' : 'L'}${(i * step).toFixed(1)},${(h - 3 - ((p - min) / span) * (h - 6)).toFixed(1)}`).join('');
-  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-    <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"/></svg>`;
 }
 
 function badges(row) {
@@ -78,7 +64,6 @@ function rowHtml(row, i) {
       <span class="rank">${i + 1}.</span>
       <a class="repo-link" href="${esc(row.url)}" target="_blank" rel="noopener">${esc(row.fullName)}</a>
       ${badges(row)}
-      <span class="spark-wrap">${sparkSvg(row.spark)}</span>
       <span class="deltas">${fmtDelta(row.delta24h, row.approx24h)} ${row.delta7d != null ? fmtDelta(row.delta7d, false) : ''}</span>
     </div>
     <div class="repo-desc">${esc(desc)}</div>
@@ -117,19 +102,13 @@ async function loadMeta() {
   document.getElementById('stat-analyze').textContent = fmtTime(m.lastAnalyzeAt);
 }
 
-function cssVar(name) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
-
 async function toggleDetail(el) {
   const next = el.nextElementSibling;
   if (next?.classList.contains('detail-panel')) {
     next.remove();
-    if (state.chart) { state.chart.destroy(); state.chart = null; }
     return;
   }
   document.querySelectorAll('.detail-panel').forEach((d) => d.remove());
-  if (state.chart) { state.chart.destroy(); state.chart = null; }
 
   const fullName = el.dataset.name;
   const res = await fetch(`/api/repo/${fullName}/history`);
@@ -138,32 +117,20 @@ async function toggleDetail(el) {
 
   const panel = document.createElement('div');
   panel.className = 'detail-panel';
-  const labels = data.snapshots.map((s) => fmtTime(s.t));
-  const stars = data.snapshots.map((s) => s.stars);
-  panel.innerHTML = `
-    <div class="detail-chart"><canvas></canvas></div>
-    ${data.snapshots.length < 2 ? '<p class="delta-null">快照还太少，跑满一天后这里会画出增速曲线</p>' : ''}
-  `;
-  el.after(panel);
-
-  if (data.snapshots.length >= 2) {
-    const accent = cssVar('--accent') || '#ff6600';
-    const faint = cssVar('--faint') || '#828282';
-    const border = cssVar('--border') || '#d6d6c8';
-    state.chart = new Chart(panel.querySelector('canvas'), {
-      type: 'line',
-      data: { labels, datasets: [{ data: stars, borderColor: accent, pointRadius: 2, pointBackgroundColor: accent, tension: 0.3, fill: true, backgroundColor: 'rgba(255,102,0,0.08)' }] },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          x: { ticks: { color: faint, maxTicksLimit: 8 }, grid: { color: border } },
-          y: { ticks: { color: faint }, grid: { color: border } },
-        },
-      },
-    });
+  const snaps = data.snapshots;
+  if (snaps.length >= 2) {
+    const first = snaps[0], last = snaps[snaps.length - 1];
+    const totalGain = last.stars - first.stars;
+    const days = Math.max(1, Math.round((Date.parse(last.t) - Date.parse(first.t)) / 864e5));
+    panel.innerHTML = `<div class="detail-stats">
+      <span>追踪 ${snaps.length} 次快照 · ${days} 天</span>
+      <span>总增长 <span class="delta-pos">+${fmt(totalGain)}</span></span>
+      <span>最新 <strong>${fmt(last.stars)}</strong> stars (${fmtTime(last.t)})</span>
+    </div>`;
+  } else {
+    panel.innerHTML = '<p class="delta-null">快照还太少，跑满一天后这里会显示统计</p>';
   }
+  el.after(panel);
 }
 
 /* 主题切换 */

@@ -136,7 +136,7 @@ body {
 }
 .repo:hover { background: var(--panel-2); }
 
-/* 第一行：排名 + 名称 + badges + sparkline + delta */
+/* 第一行：排名 + 名称 + badges + delta */
 .repo-head {
   display: flex;
   align-items: baseline;
@@ -171,9 +171,6 @@ body {
 }
 .badge.new { color: var(--green); border-color: color-mix(in srgb, var(--green) 40%, transparent); }
 .badge.hn { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 40%, transparent); }
-
-.spark-wrap { margin-left: auto; flex-shrink: 0; }
-.spark { display: block; opacity: 0.85; }
 
 .deltas {
   flex-shrink: 0;
@@ -226,7 +223,13 @@ body {
   border-bottom: 1px solid var(--border);
   background: var(--panel-2);
 }
-.detail-chart { max-width: 720px; height: 240px; }
+.detail-stats {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 12px;
+}
 
 /* ── 其他 ── */
 .delta-pos { color: var(--green); }
@@ -237,6 +240,5 @@ footer { padding: 14px 2px 0; color: var(--muted); font-size: 11px; }
 
 @media (max-width: 640px) {
   .repo-desc, .repo-meta, .a-block { margin-left: 0; }
-  .spark-wrap { display: none; }
   .deltas { margin-left: auto; }
 }
