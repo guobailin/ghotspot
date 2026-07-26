@@ -5,8 +5,12 @@ const API = {
   new: () => '/api/new',
   'ai-agent': () => '/api/ai-agent',
   hn: () => '/api/hn',
-  news: () => '/api/news',
+  'news-hn': () => '/api/news?source=Hacker+News',
+  'news-github': () => '/api/news?source=GitHub+Trending',
+  'news-wscn': () => '/api/news?source=Wall+Street+CN',
 };
+
+const NEWS_TABS = new Set(['news-hn', 'news-github', 'news-wscn']);
 
 function fmt(n) {
   if (n == null) return '—';
@@ -85,24 +89,6 @@ function newsHtml(item, i) {
   </div>`;
 }
 
-/** 按 source 分组渲染新闻 */
-function newsGroupedHtml(rows) {
-  const groups = new Map();
-  for (const r of rows) {
-    const s = r.source || 'unknown';
-    if (!groups.has(s)) groups.set(s, []);
-    groups.get(s).push(r);
-  }
-  const parts = [];
-  for (const [source, items] of groups) {
-    parts.push(`<div class="news-group">
-      <div class="news-group-header">${esc(source)} <span class="news-group-count">${items.length}</span></div>
-      ${items.map((item, i) => newsHtml(item, i)).join('')}
-    </div>`);
-  }
-  return parts.join('');
-}
-
 function rowHtml(row, i) {
   const desc = row.summaryZh ?? row.description ?? '';
   return `<div class="repo" data-name="${esc(row.fullName)}">
@@ -128,8 +114,8 @@ async function loadBoard() {
     document.getElementById('empty').hidden = false;
     return;
   }
-  if (state.tab === 'news') {
-    container.innerHTML = newsGroupedHtml(rows);
+  if (NEWS_TABS.has(state.tab)) {
+    container.innerHTML = rows.map(newsHtml).join('');
     return;
   }
   container.innerHTML = rows.map(rowHtml).join('');
