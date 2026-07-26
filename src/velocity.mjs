@@ -60,6 +60,11 @@ export function buildRow(db, repo, now = Date.now()) {
     hnFirstSeenAt: repo.hn_first_seen_at,
     discoveredVia: JSON.parse(repo.discovered_via || '[]'),
     spark: sparkline(db, repo.id),
+    summaryZh: repo.summary_zh ?? null,
+    scene: repo.scene ?? null,
+    valueSummary: repo.value_summary ?? null,
+    audience: repo.audience ?? null,
+    analyzedAt: repo.analyzed_at ?? null,
   };
 }
 

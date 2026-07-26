@@ -62,11 +62,20 @@ function sublineHtml(row) {
   return parts.join(' · ');
 }
 
+function analysisHtml(row) {
+  if (!row.scene && !row.valueSummary && !row.audience) return '';
+  const items = [];
+  if (row.scene) items.push(`<div class="analysis-item"><span class="analysis-label">🎯 场景</span>${esc(row.scene)}</div>`);
+  if (row.valueSummary) items.push(`<div class="analysis-item"><span class="analysis-label">💎 价值</span>${esc(row.valueSummary)}</div>`);
+  if (row.audience) items.push(`<div class="analysis-item"><span class="analysis-label">👤 适合</span>${esc(row.audience)}</div>`);
+  return `<div class="analysis">${items.join('')}</div>`;
+}
+
 function rowHtml(row, i) {
   return `<tr class="repo-row" data-name="${esc(row.fullName)}">
     <td class="rank">${i + 1}.</td>
     <td class="repo-name"><a href="${esc(row.url)}" target="_blank" rel="noopener">${esc(row.fullName)}</a>${badges(row)}</td>
-    <td class="desc"><span class="cell" title="${esc(row.description)}">${esc(row.description)}</span></td>
+    <td class="desc"><span class="cell" title="${esc(row.description)}">${esc(row.summaryZh ?? row.description)}</span></td>
     <td class="num">${fmtDelta(row.delta24h, row.approx24h)}</td>
     <td class="num">${row.delta7d == null ? '<span class="delta-null">—</span>' : fmtDelta(row.delta7d, false)}</td>
     <td>${sparkSvg(row.spark)}</td>
@@ -104,6 +113,7 @@ async function loadMeta() {
   document.getElementById('stat-discover').textContent = fmtTime(m.lastDiscoverAt);
   document.getElementById('stat-snapshot').textContent = fmtTime(m.lastSnapshotAt);
   document.getElementById('stat-hn').textContent = fmtTime(m.lastHnAt);
+  document.getElementById('stat-analyze').textContent = fmtTime(m.lastAnalyzeAt);
 }
 
 function cssVar(name) {
@@ -132,6 +142,7 @@ async function toggleDetail(tr) {
   detailTr.innerHTML = `<td colspan="6" class="detail-cell">
     <div class="detail-chart"><canvas></canvas></div>
     ${data.snapshots.length < 2 ? '<p class="delta-null">快照还太少，跑满一天后这里会画出增速曲线</p>' : ''}
+    ${analysisHtml(data.repo)}
   </td>`;
   tr.after(detailTr);
 
