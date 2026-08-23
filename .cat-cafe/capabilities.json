@@ -1,0 +1,634 @@
+{
+  "version": 2,
+  "capabilities": [
+    {
+      "id": "anime-forge",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "bootcamp-guide",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "browser-automation",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "browser-preview",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "code-as-harness",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "collaborative-thinking",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "console-dev",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "context-self-management",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "convention-graph-discovery",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "cross-cat-handoff",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "cross-thread-sync",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "debugging",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "deep-research",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "enterprise-workflow",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "expert-panel",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "feat-lifecycle",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "fresh-context-review",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "guide-authoring",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "guide-interaction",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "hyperfocus-brake",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "image-generation",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "incident-response",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "knowledge-engineering",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "memory-navigation",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "memory-search-best-practices",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "merge-gate",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "open-source-teardown",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "organize-threads",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "pencil-design",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "ppt-forge",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "quality-gate",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "receive-handoff-grounding",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "receive-review",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "request-review",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "rich-messaging",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "schedule-tasks",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "self-evolution",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "source-audit",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "tdd",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "tech-writing",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "thread-orchestration",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "ttfund-skills",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "video-forge",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "vision-rescue",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "workspace-navigator",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "worktree",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "writing-plans",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    },
+    {
+      "id": "writing-skills",
+      "type": "skill",
+      "source": "cat-cafe",
+      "enabled": true,
+      "globalEnabled": true,
+      "mountPaths": [
+        "claude",
+        "codex",
+        "gemini",
+        "kimi"
+      ]
+    }
+  ],
+  "skillsSync": {
+    "sourceRoot": "../clowder-ai/cat-cafe-skills",
+    "sourceManifestHash": "sha256:ba2f948f532c2b31",
+    "lastSyncedAt": "2026-07-22T14:17:31.567Z"
+  }
+}
